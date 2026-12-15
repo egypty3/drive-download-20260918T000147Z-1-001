@@ -1,0 +1,23 @@
+gridKeys,contractID,id,valueName,eq,sortOrder,api
+1#1,1,1,SalesPrice,Contract.ThirdPrice != 0 ? Contract.ThirdPrice :  (Contract.SalesPrice == 0 ? Contract.StanderPrice : Contract.SalesPrice),1,api/ContractSetup/GetAllServiceCalc
+1#2,1,2,StanderPrice,"Contract.ServiceCode.StartsWith(""BSC"") ?  Contract.SalesPrice :Contract.StanderPrice ",2,api/ContractSetup/GetAllServiceCalc
+1#3,1,3,DiscountAmount,"((Contract.DiscountIndecator == ""$N"" || Contract.DiscountIndecator == ""%N"" ) && (Contract.Discount.Trim() == """" || Contract.Discount.Trim() == ""0"")) ? 0 : Contract.DiscountAmount",3,api/ContractSetup/GetAllServiceCalc
+1#4,1,4,DiscountAmount,"(Contract.DiscountIndecator  == ""$N""  && (Contract.Discount.Trim() != """" || Contract.Discount.Trim() != ""0"")) ? (Contract.Discount.Trim() == """" ? 0 :  decimal.Parse(Contract.Discount.Trim()))  : Contract.DiscountAmount",4,api/ContractSetup/GetAllServiceCalc
+1#5,1,5,DiscountAmount,"(Contract.DiscountIndecator  == ""%N"" && (Contract.Discount.Trim() != """" || Contract.Discount.Trim() != ""0"")) ? (((Contract.Discount.Trim() == """" ? 0 :  decimal.Parse(Contract.Discount.Trim())/100))*Contract.SalesPrice)  : Contract.DiscountAmount",5,api/ContractSetup/GetAllServiceCalc
+1#6,1,6,DiscountAmount,"(Contract.DiscountIndecator  == ""$F""  && Contract.DiscountEQV != 0 ) ? Contract.DiscountEQV  : Contract.DiscountAmount",6,api/ContractSetup/GetAllServiceCalc
+1#7,1,7,DiscountAmount,"(Contract.DiscountIndecator  == ""%F"" && Contract.DiscountEQV != 0) ? (Contract.DiscountEQV/100)*Contract.SalesPrice  : Contract.DiscountAmount",7,api/ContractSetup/GetAllServiceCalc
+1#8,1,8,FinalPrice,Contract.SalesPrice - Contract.DiscountAmount,8,api/ContractSetup/GetAllServiceCalc
+1#9,1,9,FinalPrice,Contract.FinalPrice <= Contract.MinimumPrice ? Contract.MinimumPrice : Contract.FinalPrice,9,api/ContractSetup/GetAllServiceCalc
+1#10,1,10,DisbursementAmount,"(Contract.DisbursementIndecator == ""$N"" || Contract.DisbursementIndecator == ""%N"" ) && (Contract.Disbursement.Trim() == """" || Contract.Disbursement.Trim() == ""0"") ? 0 : Contract.DisbursementAmount",10,api/ContractSetup/GetAllServiceCalc
+1#11,1,11,DisbursementAmount,"(Contract.DisbursementIndecator  == ""$N"" && (Contract.Disbursement.Trim() != """" || Contract.Disbursement.Trim() != ""0"")) ? (Contract.Disbursement.Trim() == """" ? 0 :  decimal.Parse(Contract.Disbursement.Trim()))  : Contract.DisbursementAmount",11,api/ContractSetup/GetAllServiceCalc
+1#12,1,12,DisbursementAmount,"(Contract.DisbursementIndecator  == ""%N"" && (Contract.Disbursement.Trim() != """" || Contract.Disbursement.Trim() != ""0"")) ? (((Contract.Disbursement.Trim() == """" ? 0 :  decimal.Parse(Contract.Disbursement.Trim())/100))*Contract.FinalPrice)  : Contract.DisbursementAmount",12,api/ContractSetup/GetAllServiceCalc
+1#13,1,13,DisbursementAmount,"(Contract.DisbursementIndecator  == ""$F"" && Contract.DisbursementEQV != 0) ? Contract.DisbursementEQV : Contract.DisbursementAmount",13,api/ContractSetup/GetAllServiceCalc
+1#14,1,14,DisbursementAmount,"(Contract.DisbursementIndecator  == ""%F"" && Contract.DisbursementEQV != 0) ? (Contract.DisbursementEQV /100)*Contract.FinalPrice  : Contract.DisbursementAmount",14,api/ContractSetup/GetAllServiceCalc
+1#15,1,15,FinalPrice,Contract.FinalPrice + Contract.DisbursementAmount,15,api/ContractSetup/GetAllServiceCalc
+1#16,1,16,SureChargeAmount,Contract.FinalPrice * Contract.SureCharge,16,api/ContractSetup/GetAllServiceCalc
+1#17,1,17,FinalPrice,Contract.FinalPrice + Contract.SureChargeAmount,17,api/ContractSetup/GetAllServiceCalc
+1#18,1,18,RightToUseAmount,Contract.FinalPrice * Contract.RightToUse,18,api/ContractSetup/GetAllServiceCalc
+1#19,1,19,FinalPrice,Contract.FinalPrice + Contract.RightToUseAmount,19,api/ContractSetup/GetAllServiceCalc
+1#20,1,20,AirportTaxAmount,Contract.FinalPrice * Contract.AirportTax,20,api/ContractSetup/GetAllServiceCalc
+1#21,1,21,FinalPrice,Contract.FinalPrice + Contract.AirportTaxAmount,21,api/ContractSetup/GetAllServiceCalc
+1#22,1,22,ExtraPrice,Contract.FinalPrice,22,api/ContractSetup/GetAllServiceCalc
