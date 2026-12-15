@@ -1,0 +1,16 @@
+[
+  {
+    "serviceCode": "ACGRD",
+    "discount": "8",
+    "customerCode": "A03",
+    "supplierCode": "",
+    "discountValue": "0"
+  },
+  {
+    "serviceCode": "SUPVSN",
+    "discount": "9",
+    "customerCode": "A03",
+    "supplierCode": "",
+    "discountValue": "0"
+  }
+]

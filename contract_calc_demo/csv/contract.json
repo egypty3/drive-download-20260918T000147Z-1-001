@@ -1,0 +1,116 @@
+[
+  {
+    "gridKeys": 1,
+    "contractID": 1,
+    "contractCode": "Smart SGHA",
+    "contractDescription": "SGHA Smart Group",
+    "contractTypeID": 11,
+    "iataVersionCode": "V2018",
+    "customerCode": "TVS",
+    "effectiveFrom": "2024-01-01T00:00:00",
+    "validFrom": "2024-01-01T00:00:00",
+    "validTo": "2024-05-16T00:00:00",
+    "brokerCode": null,
+    "brokerRate": "0",
+    "brokerCurrency": null,
+    "paymentMethod": "CRDT",
+    "paymentTerm": "14",
+    "supplierWideLandingTime": 90,
+    "supplierNarrowLandingTime": 60,
+    "customerWideLandingTime": 60,
+    "customerNarrowLandingTime": 60,
+    "eqSupplierFlag": true,
+    "eqSupplierMust": true,
+    "fuelSupplierFlag": true,
+    "fuelSupplierMust": true,
+    "standerFlag": true,
+    "statusCode": true,
+    "packagePrice": "RampPrice",
+    "replacementReason": "",
+    "terminationDate": "1900-01-01T00:00:00",
+    "terminationReason": "",
+    "quotationFooter": "Above prices include all local & governmental taxes\t\t\tIn case of using Aerobridges at HEGN Airport, charges will be as per published\t\t\tAny amount stated in EGP to be paid in USD , unless otherwise stated ,  according to the Central Bank Of Egypt BUY rate on invoice issue date\t\t\tLANDING, PARKING AND HOUSING CHARGES ARE ROUNDED UP FIGURES\t\t\tThis document is considered the only support document needed for payment\t\t\tThis document is valid for 30 days from Issuance Date",
+    "currencyCode": "",
+    "companyCode": "",
+    "branchCode": "",
+    "loadTypeCode": "AO,DO,FR,NS,TA,TC,TR",
+    "flightTypeCode": "CHRT",
+    "replacementCode": "",
+    "invoiceForCode": "Customer",
+    "invoiceExceptAirlines": "",
+    "airlines": "",
+    "airCrafts": "",
+    "airportGroups": "OTR,RMF",
+    "airports": "HESH,HEGN,HEMA",
+    "brokerRateAmount": 0.0,
+    "eqSupplier": "",
+    "fuelSupplier": "",
+    "disbursement": "0",
+    "disbursementAmount": 0.0,
+    "disbursementNote": "Disbursment fee on total invoice",
+    "quotationRefNo": 22,
+    "created": "2024-01-01T00:00:00",
+    "updated": "2026-06-14T15:29:01.54",
+    "deleted": "1900-01-01T00:00:00",
+    "disbursementEQV": 0,
+    "disbursementFormula": {
+      "formulaType": 1,
+      "formulaPercentage": true,
+      "formulaNumber": true,
+      "formulaText": "",
+      "formulaTextCS": ""
+    },
+    "brokerRateFormula": {
+      "formulaType": 2,
+      "formulaPercentage": true,
+      "formulaNumber": true,
+      "formulaText": "",
+      "formulaTextCS": ""
+    },
+    "eqSupplierFormula": {
+      "formulaType": 3,
+      "formulaPercentage": true,
+      "formulaNumber": true,
+      "formulaText": "",
+      "formulaTextCS": ""
+    },
+    "fuelSupplierFormula": {
+      "formulaType": 4,
+      "formulaPercentage": true,
+      "formulaNumber": true,
+      "formulaText": "",
+      "formulaTextCS": ""
+    },
+    "loadTypeArr": [
+      "AO",
+      "DO",
+      "FR",
+      "NS",
+      "TA",
+      "TC",
+      "TR"
+    ],
+    "flightTypeArr": [
+      "CHRT"
+    ],
+    "airlinesArr": [
+      ""
+    ],
+    "airCraftsArr": [
+      ""
+    ],
+    "airportGroupsArr": [
+      "OTR",
+      "RMF"
+    ],
+    "airportsArr": [
+      "HESH",
+      "HEGN",
+      "HEMA"
+    ],
+    "invoiceExceptAirlinesArr": [
+      ""
+    ],
+    "api": "api/ContractSetup/GetAll"
+  }
+]

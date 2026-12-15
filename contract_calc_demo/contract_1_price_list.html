@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contract #1 (Smart SGHA) — Official Price List &amp; Flight Total Calculator</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --navy-light: #1e4268;
+    --accent: #0284c7;
+    --border: #dce3ec;
+    --bg-soft: #f6f8fb;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: #eef2f7;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .sheet {
+    max-width: 1020px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(15, 41, 66, 0.08);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    padding: 24px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .header h1 {
+    margin: 0 0 6px 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .header .subtitle {
+    color: #cbd5e1;
+    font-size: 12.5px;
+    margin: 0;
+  }
+  .header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .btn-print {
+    background: #ffffff;
+    color: var(--navy);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .btn-print:hover { background: #f1f5f9; }
+  .header-total {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-align: right;
+    min-width: 190px;
+  }
+  .header-total .ht-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #bfdbfe;
+    font-weight: 700;
+  }
+  .header-total .ht-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+  .header-total .ht-terms {
+    font-size: 10.5px;
+    color: #dbeafe;
+    margin-top: 2px;
+  }
+  .summary-breakdown {
+    display: flex;
+    justify-content: flex-end;
+    gap: 24px;
+    padding: 8px 14px;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .summary-breakdown .sb-item { text-align: right; }
+  .summary-breakdown .sb-k { color: var(--muted); font-size: 10.5px; text-transform: uppercase; font-weight: 600; }
+  .summary-breakdown .sb-v { color: var(--navy); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .meta-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 14px 30px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  .meta-item .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .meta-item .val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-top: 2px;
+  }
+  .content {
+    padding: 22px 30px 30px;
+  }
+  h2 {
+    font-size: 15.5px;
+    color: var(--navy);
+    margin: 26px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h2:first-child { margin-top: 0; }
+  h3 {
+    font-size: 13.5px;
+    color: var(--navy-light);
+    margin: 16px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .count-pill {
+    font-size: 11px;
+    font-weight: 600;
+    background: #e2e8f0;
+    color: var(--navy);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Interactive Calculator Box */
+  .calc-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .calc-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--navy);
+    background: #fff;
+  }
+  .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .toggles label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .total-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #0f2942 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 7px;
+    margin-top: 8px;
+  }
+  .total-banner .t-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #dbeafe;
+  }
+  .total-banner .t-sub {
+    font-size: 11px;
+    color: #bfdbfe;
+    margin-top: 2px;
+  }
+  .total-banner .t-amount {
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .print-summary-bar {
+    display: none;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    font-size: 11.5px;
+    color: var(--navy);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  th {
+    background: var(--bg-soft);
+    color: var(--navy);
+    text-align: left;
+    padding: 7px 8px;
+    font-weight: 600;
+    border-top: 1px solid var(--border);
+    border-bottom: 1.5px solid #cbd5e1;
+    font-size: 10.8px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) { background: #fafcff; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .price { font-weight: 700; color: var(--navy); }
+  .muted { color: var(--muted); }
+  .small { font-size: 11px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 9.8px;
+    font-weight: 600;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .badge-blue { background: #e0f2fe; color: #0369a1; }
+  .badge-purple { background: #f3e8ff; color: #7e22ce; }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-amber { background: #fef3c7; color: #b45309; }
+  .badge-teal { background: #ccfbf1; color: #0f766e; }
+  .callout {
+    background: #f0f9ff;
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 10px 0 16px;
+    font-size: 11.8px;
+    color: #0c4a6e;
+  }
+  .formula-strip {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 11.8px;
+    margin-top: 8px;
+  }
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 12px 30px;
+    background: var(--bg-soft);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .section-block { break-inside: avoid; }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .detail-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 12px 14px;
+  }
+  .detail-card h4 {
+    margin: 0 0 8px 0;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--navy);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+  }
+  .kv-table {
+    width: 100%;
+    margin: 0;
+    font-size: 11.8px;
+  }
+  .kv-table td {
+    padding: 3.5px 4px;
+    border-bottom: 1px dashed #e2e8f0;
+    background: transparent !important;
+  }
+  .kv-table tr:last-child td { border-bottom: none; }
+  .kv-table td.k { color: var(--muted); font-weight: 500; width: 44%; }
+  .kv-table td.v { color: var(--navy); font-weight: 600; }
+  .terms-list {
+    margin: 6px 0 0 18px;
+    padding: 0;
+    font-size: 11.8px;
+    color: var(--text);
+  }
+  .terms-list li { margin-bottom: 4px; }
+  @media (max-width: 640px) {
+    .calc-controls, .meta-bar, .detail-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body { background: #fff; padding: 0; font-size: 11px; }
+    .sheet { box-shadow: none; border-radius: 0; max-width: 100%; }
+    .header, .header-total, .total-banner, .meta-bar, .summary-breakdown, th, .callout, .badge {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .btn-print, .calc-controls, .toggles { display: none !important; }
+    .print-summary-bar { display: block !important; }
+    .content { padding: 14px 18px; }
+    .page-break { page-break-before: always; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="header">
+    <div>
+      <h1>Contract #1 — Smart SGHA Price List &amp; Flight Total</h1>
+      <p class="subtitle">Egyptian Aviation Ground Handling, Airport Charges, Passenger Fees &amp; Fuel Schedule</p>
+    </div>
+    <div class="header-actions">
+      <div class="header-total">
+        <div class="ht-label">Contract Total Due (USD)</div>
+        <div class="ht-val" id="headerTotalDue">$7,725.91</div>
+        <div class="ht-terms">Ref TVS/2605/22 &bull; CRDT Net 14d</div>
+      </div>
+      <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="meta-bar">
+    <div class="meta-item"><div class="label">Customer</div><div class="val">TVS &mdash; Smartwings, A.S.</div></div>
+    <div class="meta-item"><div class="label">Contract Validity</div><div class="val">2024-01-01 &ndash; 2024-05-16</div></div>
+    <div class="meta-item"><div class="label">Payment / Basis</div><div class="val">CRDT (14d) &bull; RampPrice</div></div>
+    <div class="meta-item"><div class="label">SGHA Standard</div><div class="val">IATA V2018 (669 clauses)</div></div>
+  </div>
+
+  <div class="content">
+    <h2>1. Contract Profile, Operational Scope &amp; Non-Financial Terms</h2>
+    <div class="detail-grid">
+      <div class="detail-card">
+        <h4>Identity, Parties &amp; Governance</h4>
+        <table class="kv-table">
+          <tr><td class="k">Contract ID / Code</td><td class="v">#1 &mdash; Smart SGHA <span class='badge badge-green'>Active</span></td></tr>
+          <tr><td class="k">Description</td><td class="v">SGHA Smart Group</td></tr>
+          <tr><td class="k">Contract Type</td><td class="v">Type 11 &mdash; Pax Handling (Code 105)</td></tr>
+          <tr><td class="k">Customer / Billing To</td><td class="v">TVS (Smartwings, A.S.) &rarr; Customer</td></tr>
+          <tr><td class="k">IATA SGHA Scope</td><td class="v">V2018 &bull; 669 / 1,033 clauses (Sec 1, 2, 3, 7) &bull; 168 services</td></tr>
+          <tr><td class="k">Effective / Valid Dates</td><td class="v">Eff. 2024-01-01 &bull; Valid 2024-01-01 to 2024-05-16</td></tr>
+          <tr><td class="k">Created / Last Updated</td><td class="v">2024-01-01 / 2026-06-14</td></tr>
+          <tr><td class="k">Quotation Ref / Lifecycle</td><td class="v">TVS/2605/22 &bull; Standard: Yes &bull; Terminated: No</td></tr>
+        </table>
+      </div>
+      <div class="detail-card">
+        <h4>Operational Scope &amp; Policies</h4>
+        <table class="kv-table">
+          <tr><td class="k">Airport Groups</td><td class="v"><code>OTR</code> <code>RMF</code></td></tr>
+          <tr><td class="k">Covered Stations</td><td class="v"><code>HESH</code> <code>HEGN</code> <code>HEMA</code></td></tr>
+          <tr><td class="k">Flight Types</td><td class="v"><code>CHRT</code> (Charter)</td></tr>
+          <tr><td class="k">Load Types</td><td class="v"><code>AO</code> <code>DO</code> <code>FR</code> <code>NS</code> <code>TA</code> <code>TC</code> <code>TR</code></td></tr>
+          <tr><td class="k">Airlines / Aircraft</td><td class="v">All Airlines &amp; Aircraft (No exclusions)</td></tr>
+          <tr><td class="k">Equipment Supplier Rule</td><td class="v">Enabled: Yes &bull; Mandatory: Yes</td></tr>
+          <tr><td class="k">Fuel Supplier Rule</td><td class="v">Enabled: Yes &bull; Mandatory: Yes</td></tr>
+          <tr><td class="k">Ground-Time Caps (NB / WB)</td><td class="v">Customer: 60m / 60m &bull; Supplier: 60m / 90m</td></tr>
+          <tr><td class="k">Payment / Broker / Disb.</td><td class="v">CRDT 14d (USD) &bull; Broker: 0 &bull; Header Disb.: 0</td></tr>
+          <tr><td class="k">Kickback Discounts</td><td class="v">ACGRD (8 / Cust A03), SUPVSN (9 / Cust A03)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>Covered Station Authority Thresholds (<code>Opr_Airports</code>)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ICAO</th><th>IATA</th><th>Airport Name</th><th>Group</th><th>Auth.</th>
+          <th class="num">Landing</th><th class="num">Parking</th><th class="num">Housing</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>HEGN</code></td><td><code>HRG</code></td><td>Hurghada International Airport</td><td>OTR</td><td>EAC</td><td class="num">2 hrs</td><td class="num">3 hrs</td><td class="num">5 hrs</td></tr>
+        <tr><td><code>HESH</code></td><td><code>SSH</code></td><td>Sharm El Sheikh International Airport</td><td>OTR</td><td>EAC</td><td class="num">2 hrs</td><td class="num">3 hrs</td><td class="num">5 hrs</td></tr>
+        <tr><td><code>HEMA</code></td><td><code>RMF</code></td><td>Marsa Alam International Airport</td><td>RMF</td><td>EMAK</td><td class="num">1 hr</td><td class="num">5 hrs</td><td class="num">6 hrs</td></tr>
+      </tbody>
+    </table>
+
+    <div class="detail-card" style="margin-bottom: 18px;">
+      <h4>Official Contract Terms &amp; Quotation Footer Clauses</h4>
+      <ul class="terms-list"><li>Above prices include all local &amp; governmental taxes</li><li>In case of using Aerobridges at HEGN Airport, charges will be as per published</li><li>Any amount stated in EGP to be paid in USD , unless otherwise stated ,  according to the Central Bank Of Egypt BUY rate on invoice issue date</li><li>LANDING, PARKING AND HOUSING CHARGES ARE ROUNDED UP FIGURES</li><li>This document is considered the only support document needed for payment</li><li>This document is valid for 30 days from Issuance Date</li></ul>
+    </div>
+
+    <h2>2. Flight Total Calculator &amp; Quotation Summary (HEGN / OTR)</h2>
+    <div class="calc-box">
+      <div class="calc-controls">
+        <div class="field">
+          <label for="mtow">MTOW (Metric Tons)</label>
+          <input id="mtow" type="number" min="1" max="500" step="1" value="83">
+        </div>
+        <div class="field">
+          <label for="dayType">Flight Time</label>
+          <select id="dayType">
+            <option value="1" selected>Day (DayType 1)</option>
+            <option value="2">Night (+25%, DayType 2)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pax">Departing Intl PAX</label>
+          <input id="pax" type="number" min="0" max="600" step="1" value="150">
+        </div>
+        <div class="field">
+          <label for="parkHrs">Billable Parking (Hrs)</label>
+          <input id="parkHrs" type="number" min="0" max="240" step="1" value="1">
+        </div>
+        <div class="field">
+          <label for="jetube">Jet Tube Duration</label>
+          <select id="jetube">
+            <option value="60" selected>0–2 Hours (0% SurCharge)</option>
+            <option value="180">2–6 Hours (+50% SurCharge)</option>
+            <option value="400">6+ Hours (+100% SurCharge)</option>
+            <option value="0">Not Used ($0)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="toiletQty">Toilet Service Qty</label>
+          <input id="toiletQty" type="number" min="0" max="10" step="1" value="1">
+        </div>
+        <div class="field">
+          <label for="fuelGal">Jet A-1 Fuel (US Gal)</label>
+          <input id="fuelGal" type="number" min="0" max="50000" step="100" value="0">
+        </div>
+        <div class="field">
+          <label for="fxRate">EGP &rarr; USD Rate</label>
+          <input id="fxRate" type="number" min="1" max="200" step="0.5" value="50">
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label><input type="checkbox" id="optFlwme" checked> Follow Me ($21)</label>
+        <label><input type="checkbox" id="optSupvsn" checked> TAS Supervision ($80)</label>
+        <label><input type="checkbox" id="optPush" checked> Push Back NB ($143.75 w/ 25% tax)</label>
+        <label><input type="checkbox" id="optGpu"> GPU 90 KVA ($130/hr)</label>
+        <label><input type="checkbox" id="optAsu"> Air Starter NB ($95)</label>
+        <label><input type="checkbox" id="optPaxbus"> Pax Bus ($45)</label>
+        <label><input type="checkbox" id="optCrwbus"> Crew Bus ($30)</label>
+      </div>
+
+      <div id="printSummary" class="print-summary-bar"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28%">Service</th>
+            <th style="width:11%">CSV</th>
+            <th class="num" style="width:8%">Qty</th>
+            <th class="num" style="width:13%">Unit (USD)</th>
+            <th class="num" style="width:14%">Total (USD)</th>
+            <th style="width:26%">Rule / Calculation</th>
+          </tr>
+        </thead>
+        <tbody id="calcBody"></tbody>
+      </table>
+
+      <div class="summary-breakdown">
+        <div class="sb-item"><div class="sb-k">Services Subtotal</div><div class="sb-v" id="servicesSubtotal">$7,725.91</div></div>
+        <div class="sb-item"><div class="sb-k">Header Disbursement (0%)</div><div class="sb-v" id="headerDisb">$0.00</div></div>
+        <div class="sb-item"><div class="sb-k">Payment Terms</div><div class="sb-v">CRDT &mdash; Net 14 Days</div></div>
+      </div>
+
+      <div class="total-banner">
+        <div>
+          <div class="t-label">Contract Total Due (USD)</div>
+          <div class="t-sub" id="totalSubtitle">HEGN (OTR) &bull; Contract #1 Smart SGHA</div>
+        </div>
+        <div class="t-amount" id="grandTotal">$7,725.91</div>
+      </div>
+    </div>
+
+    <div class="page-break"></div>
+    <h2>3. Basic Ground Handling (BSC) Packages — By MTOW</h2>
+    <h3>OTR Airports (HEGN, HESH, HEBA, etc.) <span class="count-pill">15 tiers</span></h3>
+    <table>
+      <thead><tr><th>Package Code</th><th>Sup.</th><th class="num">MTOW Band</th><th class="num">Ramp Price</th><th class="num">Full Price</th></tr></thead>
+      <tbody><tr><td><code>CMC_OTR_0_20_ALL_ALL</code></td><td>EAGS / EAS</td><td class='num'>0 – 20,000 kg</td><td class='num price'>$185.00</td><td class='num muted'>$185.00</td></tr>
+<tr><td><code>FP_OTR_21_50_CRMDA_TTFN</code></td><td>EAGS / EAS</td><td class='num'>20,000 – 30,000 kg</td><td class='num price'>$1,058.00</td><td class='num muted'>$1,245.00</td></tr>
+<tr><td><code>FP_OTR_21_50_CRMDA_TTFN</code></td><td>EAGS / EAS</td><td class='num'>30,000 – 40,000 kg</td><td class='num price'>$1,109.00</td><td class='num muted'>$1,305.00</td></tr>
+<tr><td><code>FP_OTR_21_50_CRMDA_TTFN</code></td><td>EAGS / EAS</td><td class='num'>40,000 – 50,000 kg</td><td class='num price'>$1,160.00</td><td class='num muted'>$1,365.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>50,000 – 60,000 kg</td><td class='num price'>$1,677.00</td><td class='num muted'>$1,973.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>60,000 – 80,000 kg</td><td class='num price'>$1,753.00</td><td class='num muted'>$2,063.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>80,000 – 100,000 kg</td><td class='num price'>$2,136.00</td><td class='num muted'>$2,513.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>100,000 – 120,000 kg</td><td class='num price'>$2,238.00</td><td class='num muted'>$2,633.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>120,000 – 140,000 kg</td><td class='num price'>$2,340.00</td><td class='num muted'>$2,753.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>140,000 – 160,000 kg</td><td class='num price'>$3,226.00</td><td class='num muted'>$3,795.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>160,000 – 180,000 kg</td><td class='num price'>$3,372.00</td><td class='num muted'>$3,968.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>180,000 – 200,000 kg</td><td class='num price'>$4,125.00</td><td class='num muted'>$4,853.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>200,000 – 220,000 kg</td><td class='num price'>$4,322.00</td><td class='num muted'>$5,085.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>220,000 – 240,000 kg</td><td class='num price'>$4,514.00</td><td class='num muted'>$5,310.00</td></tr>
+<tr><td><code>FP_OTR_51_999_CRMDAP_TTFN</code></td><td>EAGS / EAS</td><td class='num'>240,000+ kg</td><td class='num price'>$6,165.00</td><td class='num muted'>$7,253.00</td></tr></tbody>
+    </table>
+
+    <h3>RMF Airport (HEMA) <span class="count-pill">18 tiers</span></h3>
+    <table>
+      <thead><tr><th>Package Code</th><th>Sup.</th><th class="num">MTOW Band</th><th class="num">Ramp Price</th><th class="num">Full Price</th></tr></thead>
+      <tbody><tr><td><code>FP_RMF_0_20_CRMD_TTFN</code></td><td>EMAAS</td><td class='num'>0 – 10,000 kg</td><td class='num price'>$465.00</td><td class='num muted'>$465.00</td></tr>
+<tr><td><code>FP_RMF_0_20_CRMD_TTFN</code></td><td>EMAAS</td><td class='num'>0 – 10,000 kg</td><td class='num price'>$581.00</td><td class='num muted'>$581.00</td></tr>
+<tr><td><code>FP_RMF_0_20_CRMD_TTFN</code></td><td>EMAAS</td><td class='num'>10,000 – 20,000 kg</td><td class='num price'>$801.00</td><td class='num muted'>$801.00</td></tr>
+<tr><td><code>FP_RMF_0_20_CRMD_TTFN</code></td><td>EMAAS</td><td class='num'>10,000 – 20,000 kg</td><td class='num price'>$1,002.00</td><td class='num muted'>$1,002.00</td></tr>
+<tr><td><code>FP_RMF_21_40_CRMDP_TTFN</code></td><td>EMAAS</td><td class='num'>20,000 – 40,000 kg</td><td class='num price'>$1,485.00</td><td class='num muted'>$1,485.00</td></tr>
+<tr><td><code>FP_RMF_21_40_CRMDP_TTFN</code></td><td>EMAAS</td><td class='num'>20,000 – 40,000 kg</td><td class='num price'>$1,856.00</td><td class='num muted'>$1,856.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>40,000 – 50,000 kg</td><td class='num price'>$1,485.00</td><td class='num muted'>$1,485.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>40,000 – 50,000 kg</td><td class='num price'>$1,856.00</td><td class='num muted'>$1,856.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>50,000 – 80,000 kg</td><td class='num price'>$2,240.00</td><td class='num muted'>$2,240.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>50,000 – 80,000 kg</td><td class='num price'>$2,800.00</td><td class='num muted'>$2,800.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>80,000 – 140,000 kg</td><td class='num price'>$2,990.00</td><td class='num muted'>$2,990.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>80,000 – 140,000 kg</td><td class='num price'>$3,738.00</td><td class='num muted'>$3,738.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>140,000 – 180,000 kg</td><td class='num price'>$4,313.00</td><td class='num muted'>$4,313.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>140,000 – 180,000 kg</td><td class='num price'>$5,391.00</td><td class='num muted'>$5,391.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>180,000 – 240,000 kg</td><td class='num price'>$5,774.00</td><td class='num muted'>$5,774.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>180,000 – 240,000 kg</td><td class='num price'>$7,217.00</td><td class='num muted'>$7,217.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>240,000+ kg</td><td class='num price'>$7,884.00</td><td class='num muted'>$7,884.00</td></tr>
+<tr><td><code>FP_RMF_41_999_CRMDAP_TTFN</code></td><td>EMAAS</td><td class='num'>240,000+ kg</td><td class='num price'>$9,855.00</td><td class='num muted'>$9,855.00</td></tr></tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Included Free in OTR Full Package (<code>FP_OTR_51_999_CRMDAP_TTFN</code>):</strong>
+      Baggage Cart (BAGCRT, max 1), Conveyor Belt (CNVBLT, max 1), Chocks (CHKS, max 2), Double Container Dolly (DCDLY, max 1), Internal A/C Cleaning (INTCLEAN, max 1), Loading Platform Lower Deck (LPLD, max 1), Marshaling (MRS, max 1), Pallet Dolly 10FT. (PALDOL10FT, max 1), Pallet Dolly 20FT. (PALDOL20FT, max 1), Passenger Steps (PAXSTP, max 1), Single Container Dolly (SCDLY, max 1), Tractor (TRCTR, max 1), Transporter (TRSPTR, max 1), Toilet Service (TLTSRV, max 1), Loading Platform Upper Deck (LPUD, max 1), Semi-Skilled Worker (SSWORK, max 1), Water Service (WTRSRV, max 1). Usage up to each cap is billed at <strong>$0.00</strong>; only extra units above the cap are charged.
+    </div>
+
+    <h2>4. Core Quotation Services — OTR Airports</h2>
+    <div class='section-block'><h3>Airport Charges <span class='count-pill'>8 items</span></h3><table><thead><tr><th style='width:10%'>Code</th><th style='width:34%'>Service Description</th><th style='width:9%'>Supplier</th><th style='width:7%'>Day</th><th style='width:11%'>UOM</th><th class='num' style='width:14%'>Effective Rate</th><th style='width:15%'>Notes</th></tr></thead><tbody><tr><td><code>LAND</code></td><td>Landing Day <span class='badge badge-blue'>Tiered AC</span></td><td>EAC</td><td>Day</td><td><code>UNIT</code></td><td class='num price'>Min 33.06 USD</td><td class='muted small'>MinPrice floor -&gt; $33.06</td></tr><tr><td><code>LAND</code></td><td>Landing Night <span class='badge badge-blue'>Tiered AC</span></td><td>EAC</td><td>Night</td><td><code>UNIT</code></td><td class='num price'>Min 39.68 USD</td><td class='muted small'>MinPrice floor -&gt; $39.67</td></tr><tr><td><code>PARK</code></td><td>Parking Day <span class='badge badge-blue'>Tiered AC</span></td><td>EAC</td><td>Day</td><td><code>HR</code></td><td class='num price'>Min 19.84 USD</td><td class='muted small'>MinPrice floor -&gt; $19.84</td></tr><tr><td><code>PARK</code></td><td>Parking Night <span class='badge badge-blue'>Tiered AC</span></td><td>EAC</td><td>Night</td><td><code>HR</code></td><td class='num price'>Min 19.84 USD</td><td class='muted small'>MinPrice floor -&gt; $19.84</td></tr><tr><td><code>HOUS</code></td><td>Housing - [EAC] <span class='badge badge-blue'>Tiered AC</span></td><td>EAC</td><td>All</td><td><code>DAY</code></td><td class='num price'>Min 39.68 USD</td><td class='muted small'>MinPrice floor -&gt; $39.67</td></tr><tr><td><code>FIRECRT</code></td><td>Fire Cart </td><td>EAC</td><td>All</td><td><code>UNIT</code></td><td class='num price'>25.00 USD</td><td class='muted small'></td></tr><tr><td><code>FLWME</code></td><td>Follow Me </td><td>EAC</td><td>All</td><td><code>UNIT</code></td><td class='num price'>21.00 USD</td><td class='muted small'></td></tr><tr><td><code>JETUBE</code></td><td>Jet Tube 0-2 Hours - [HEGN] <span class='badge badge-purple'>Slab SL</span></td><td>EAC</td><td>All</td><td><code>UNIT</code></td><td class='num price'>796.95 USD</td><td class='muted small'></td></tr></tbody></table></div><div class='section-block'><h3>Pax Charges <span class='count-pill'>10 items</span></h3><table><thead><tr><th style='width:10%'>Code</th><th style='width:34%'>Service Description</th><th style='width:9%'>Supplier</th><th style='width:7%'>Day</th><th style='width:11%'>UOM</th><th class='num' style='width:14%'>Effective Rate</th><th style='width:15%'>Notes</th></tr></thead><tbody><tr><td><code>IntlDepPax</code></td><td>International Departure Pax Service - [PVT,AMB] </td><td>EAC</td><td>All</td><td><code>PAXOUT</code></td><td class='num price'>29.71 USD</td><td class='muted small'></td></tr><tr><td><code>IntlDepPax</code></td><td>International Departure Pax Service </td><td>EAC</td><td>All</td><td><code>PAXOUT</code></td><td class='num price'>29.71 USD</td><td class='muted small'></td></tr><tr><td><code>CD_Charge</code></td><td>Country Development Charge - [PVT,AMB] </td><td>EAC</td><td>All</td><td><code>INT&#x27;L_PAXOUT</code></td><td class='num price'>50.00 EGP</td><td class='muted small'></td></tr><tr><td><code>CD_Charge</code></td><td>Country Development Charge </td><td>EAC</td><td>All</td><td><code>INT&#x27;L_PAXOUT</code></td><td class='num price'>50.00 EGP</td><td class='muted small'></td></tr><tr><td><code>DFSSP</code></td><td>Development of Security System Procedure - [HESH] </td><td>EAC</td><td>All</td><td><code>PAXOUT</code></td><td class='num price'>4.00 USD</td><td class='muted small'></td></tr><tr><td><code>DFSSP</code></td><td>Development of Security System Procedure </td><td>EAC</td><td>All</td><td><code>PAXOUT</code></td><td class='num price'>2.00 USD</td><td class='muted small'></td></tr><tr><td><code>APINPR</code></td><td>API/NPR </td><td>601</td><td>All</td><td><code>INTL_PAX</code></td><td class='num price'>1.99 USD</td><td class='muted small'></td></tr><tr><td><code>CUTE</code></td><td>CUTE </td><td>EAC</td><td>All</td><td><code>PAXOUT</code></td><td class='num price'>1.00 USD</td><td class='muted small'></td></tr><tr><td><code>DCS</code></td><td>DCS </td><td>IPORT</td><td>All</td><td><code>PAXOUT</code></td><td class='num price'>0.45 USD</td><td class='muted small'></td></tr><tr><td><code>PFF</code></td><td>Police Fund Fee </td><td>EAC</td><td>All</td><td><code>PAXOUT</code></td><td class='num price'>15.30 EGP</td><td class='muted small'></td></tr></tbody></table></div><div class='section-block'><h3>TAS Services <span class='count-pill'>4 items</span></h3><table><thead><tr><th style='width:10%'>Code</th><th style='width:34%'>Service Description</th><th style='width:9%'>Supplier</th><th style='width:7%'>Day</th><th style='width:11%'>UOM</th><th class='num' style='width:14%'>Effective Rate</th><th style='width:15%'>Notes</th></tr></thead><tbody><tr><td><code>APIFLG</code></td><td>API Filing </td><td>TAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>0.00 USD</td><td class='muted small'></td></tr><tr><td><code>SUPVSN</code></td><td>TAS Supervision <span class='badge badge-green'>ThirdPrice</span></td><td>TAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>80.00 USD</td><td class='muted small'>ThirdPrice override ($150.00 -&gt; $80.00)</td></tr><tr><td><code>EXCSLUG</code></td><td>Excess Luggage Commission </td><td>TAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>0.00 USD</td><td class='muted small'></td></tr><tr><td><code>TR</code></td><td>Trash Removal </td><td>TAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>15.00 USD</td><td class='muted small'></td></tr></tbody></table></div><div class='section-block'><h3>Ramp Services <span class='count-pill'>19 items</span></h3><table><thead><tr><th style='width:10%'>Code</th><th style='width:34%'>Service Description</th><th style='width:9%'>Supplier</th><th style='width:7%'>Day</th><th style='width:11%'>UOM</th><th class='num' style='width:14%'>Effective Rate</th><th style='width:15%'>Notes</th></tr></thead><tbody><tr><td><code>TLTSRV</code></td><td>Toilet Service - [EAGS] <span class='badge badge-teal'>1 Free in BSC</span></td><td>EAGS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>145.00 USD</td><td class='muted small'></td></tr><tr><td><code>TLTSRV</code></td><td>Toilet Service - [EAS] <span class='badge badge-teal'>1 Free in BSC</span></td><td>EAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>145.00 USD</td><td class='muted small'></td></tr><tr><td><code>GPU</code></td><td>Ground Power Unit 140 KVA - [EAGS] </td><td>EAGS</td><td>All</td><td><code>HR</code></td><td class='num price'>150.00 USD</td><td class='muted small'></td></tr><tr><td><code>GPU</code></td><td>Ground Power Unit 90 KVA - [EAGS] </td><td>EAGS</td><td>All</td><td><code>HR</code></td><td class='num price'>130.00 USD</td><td class='muted small'></td></tr><tr><td><code>GPU</code></td><td>Ground Power Unit 140 KVA - [EAS] </td><td>EAS</td><td>All</td><td><code>HR</code></td><td class='num price'>150.00 USD</td><td class='muted small'></td></tr><tr><td><code>ASU</code></td><td>Air Starter Unit Narrow Body - [EAGS] </td><td>EAGS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>95.00 USD</td><td class='muted small'></td></tr><tr><td><code>ASU</code></td><td>Air Starter Unit Wide Body - [EAGS] </td><td>EAGS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>145.00 USD</td><td class='muted small'></td></tr><tr><td><code>ASU</code></td><td>Air Starter Unit Narrow Body - [EAS] </td><td>EAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>95.00 USD</td><td class='muted small'></td></tr><tr><td><code>ASU</code></td><td>Air Starter Unit Wide Body - [EAS] </td><td>EAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>145.00 USD</td><td class='muted small'></td></tr><tr><td><code>PAXBUS</code></td><td>Passenger Bus - [EAGS] </td><td>EAGS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>45.00 USD</td><td class='muted small'></td></tr><tr><td><code>PAXBUS</code></td><td>Passenger Bus - [EAS] </td><td>EAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>45.00 USD</td><td class='muted small'></td></tr><tr><td><code>CRWBUS</code></td><td>Crew Microbus - [EAGS] </td><td>EAGS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>30.00 USD</td><td class='muted small'></td></tr><tr><td><code>CRWBUS</code></td><td>Crew Microbus - [EAS] </td><td>EAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>30.00 USD</td><td class='muted small'></td></tr><tr><td><code>PUSH</code></td><td>Push Back Narrow Body - [EAGS] <span class='badge badge-amber'>+25% Tax</span></td><td>EAGS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>143.75 USD</td><td class='muted small'>+AirportTax 25% ($28.75)</td></tr><tr><td><code>PUSH</code></td><td>Push Back Wide Body - [EAS] <span class='badge badge-amber'>+25% Tax</span></td><td>EAGS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>187.50 USD</td><td class='muted small'>+AirportTax 25% ($37.50)</td></tr><tr><td><code>PUSH</code></td><td>Push Back Narrow Body - [EAS] <span class='badge badge-amber'>+25% Tax</span></td><td>EAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>143.75 USD</td><td class='muted small'>+AirportTax 25% ($28.75)</td></tr><tr><td><code>PUSH</code></td><td>Push Back Wide Body - [EAS] <span class='badge badge-amber'>+25% Tax</span></td><td>EAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>187.50 USD</td><td class='muted small'>+AirportTax 25% ($37.50)</td></tr><tr><td><code>DISP</code></td><td>Dispatching (Arr./Dep.) - [EAGS] </td><td>EAGS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>45.00 USD</td><td class='muted small'></td></tr><tr><td><code>DISP</code></td><td>Dispatching (Arr./Dep.) - [EAS] </td><td>EAS</td><td>All</td><td><code>UNIT</code></td><td class='num price'>45.00 USD</td><td class='muted small'></td></tr></tbody></table></div>
+
+    <div class="page-break"></div>
+    <h2>5. Tiered Airport Charge Schedules (OTR — EAC)</h2>
+    <p class="muted small" style="margin-top:0;">
+      <strong>AC (Accumulative)</strong> sums each weight band progressively (like tax brackets).
+      <strong>SL (Slab)</strong> applies the single matching MTOW &amp; duration bracket plus any surcharge.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th><th>Airport</th><th>Day</th>
+          <th class="num">MTOW Band</th><th class="num">Time Band</th>
+          <th class="num">Rate (USD)</th><th class="num">SurCharge</th><th class="num">Min Price</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><code>LAND</code></td><td>*</td><td>Day</td><td class='num'>0 – 25t</td><td class='num'>0 – 119 min</td><td class='num price'>$1.8170</td><td class='num'>—</td><td class='num muted'>$33.06</td></tr><tr><td><code>LAND</code></td><td>*</td><td>Day</td><td class='num'>25 – 100t</td><td class='num'>0 – 119 min</td><td class='num price'>$2.7830</td><td class='num'>—</td><td class='num muted'>$33.06</td></tr><tr><td><code>LAND</code></td><td>*</td><td>Day</td><td class='num'>100 – 200t</td><td class='num'>0 – 119 min</td><td class='num price'>$3.7605</td><td class='num'>—</td><td class='num muted'>$33.06</td></tr><tr><td><code>LAND</code></td><td>*</td><td>Day</td><td class='num'>200+ t</td><td class='num'>0 – 119 min</td><td class='num price'>$4.1630</td><td class='num'>—</td><td class='num muted'>$33.06</td></tr><tr><td><code>LAND</code></td><td>*</td><td>Night</td><td class='num'>0 – 25t</td><td class='num'>0 – 119 min</td><td class='num price'>$2.2713</td><td class='num'>—</td><td class='num muted'>$39.67</td></tr><tr><td><code>LAND</code></td><td>*</td><td>Night</td><td class='num'>25 – 100t</td><td class='num'>0 – 119 min</td><td class='num price'>$3.4787</td><td class='num'>—</td><td class='num muted'>$39.67</td></tr><tr><td><code>LAND</code></td><td>*</td><td>Night</td><td class='num'>100 – 200t</td><td class='num'>0 – 119 min</td><td class='num price'>$4.7001</td><td class='num'>—</td><td class='num muted'>$39.67</td></tr><tr><td><code>LAND</code></td><td>*</td><td>Night</td><td class='num'>200+ t</td><td class='num'>0 – 119 min</td><td class='num price'>$5.2038</td><td class='num'>—</td><td class='num muted'>$39.67</td></tr><tr><td><code>PARK</code></td><td>*</td><td>Day</td><td class='num'>0 – 25t</td><td class='num'>120 – 299 min</td><td class='num price'>$0.3450</td><td class='num'>—</td><td class='num muted'>$19.84</td></tr><tr><td><code>PARK</code></td><td>*</td><td>Day</td><td class='num'>25 – 100t</td><td class='num'>120 – 299 min</td><td class='num price'>$0.2300</td><td class='num'>—</td><td class='num muted'>$19.84</td></tr><tr><td><code>PARK</code></td><td>*</td><td>Day</td><td class='num'>100 – 200t</td><td class='num'>120 – 299 min</td><td class='num price'>$0.1955</td><td class='num'>—</td><td class='num muted'>$19.84</td></tr><tr><td><code>PARK</code></td><td>*</td><td>Day</td><td class='num'>200+ t</td><td class='num'>120 – 299 min</td><td class='num price'>$0.1725</td><td class='num'>—</td><td class='num muted'>$19.84</td></tr><tr><td><code>PARK</code></td><td>*</td><td>Night</td><td class='num'>0 – 25t</td><td class='num'>120 – 299 min</td><td class='num price'>$0.4313</td><td class='num'>—</td><td class='num muted'>$19.84</td></tr><tr><td><code>PARK</code></td><td>*</td><td>Night</td><td class='num'>25 – 100t</td><td class='num'>120 – 299 min</td><td class='num price'>$0.2875</td><td class='num'>—</td><td class='num muted'>$19.84</td></tr><tr><td><code>PARK</code></td><td>*</td><td>Night</td><td class='num'>100 – 200t</td><td class='num'>120 – 299 min</td><td class='num price'>$0.2450</td><td class='num'>—</td><td class='num muted'>$19.84</td></tr><tr><td><code>PARK</code></td><td>*</td><td>Night</td><td class='num'>200+ t</td><td class='num'>120 – 299 min</td><td class='num price'>$0.2162</td><td class='num'>—</td><td class='num muted'>$19.84</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>20 – 40t</td><td class='num'>0 – 119 min</td><td class='num price'>$144.9000</td><td class='num'>—</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>20 – 40t</td><td class='num'>120 – 359 min</td><td class='num price'>$144.9000</td><td class='num'>+50%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>20 – 40t</td><td class='num'>360+ min</td><td class='num price'>$144.9000</td><td class='num'>+100%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>40 – 80t</td><td class='num'>0 – 119 min</td><td class='num price'>$229.4300</td><td class='num'>—</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>40 – 80t</td><td class='num'>120 – 359 min</td><td class='num price'>$229.4300</td><td class='num'>+50%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>40 – 80t</td><td class='num'>360+ min</td><td class='num price'>$229.4300</td><td class='num'>+100%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>80 – 140t</td><td class='num'>0 – 119 min</td><td class='num price'>$313.9500</td><td class='num'>—</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>80 – 140t</td><td class='num'>120 – 359 min</td><td class='num price'>$313.9500</td><td class='num'>+50%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>80 – 140t</td><td class='num'>360+ min</td><td class='num price'>$313.9500</td><td class='num'>+100%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>140 – 180t</td><td class='num'>0 – 119 min</td><td class='num price'>$404.5100</td><td class='num'>—</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>140 – 180t</td><td class='num'>120 – 300 min</td><td class='num price'>$404.5100</td><td class='num'>+50%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>140 – 180t</td><td class='num'>360+ min</td><td class='num price'>$404.5100</td><td class='num'>+100%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>180 – 240t</td><td class='num'>0 – 60 min</td><td class='num price'>$579.6000</td><td class='num'>—</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>180 – 240t</td><td class='num'>120 – 359 min</td><td class='num price'>$579.6000</td><td class='num'>+50%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>180 – 240t</td><td class='num'>360+ min</td><td class='num price'>$579.6000</td><td class='num'>+100%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>240+ t</td><td class='num'>0 – 119 min</td><td class='num price'>$796.9500</td><td class='num'>—</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>240+ t</td><td class='num'>120 – 359 min</td><td class='num price'>$796.9500</td><td class='num'>+50%</td><td class='num muted'>$0.00</td></tr><tr><td><code>JETUBE</code></td><td>HEGN</td><td>All</td><td class='num'>240+ t</td><td class='num'>360+ min</td><td class='num price'>$796.9500</td><td class='num'>+100%</td><td class='num muted'>$0.00</td></tr></tbody>
+    </table>
+
+    <h2>6. Aviation Fuel Rates (Latest Active — Conditional)</h2>
+    <table>
+      <thead>
+        <tr><th>Airport</th><th>Fuel Type</th><th>Effective</th><th>Supplier</th><th class="num">Effective Rate (USD)</th><th class="num">Raw Contract Rate</th></tr>
+      </thead>
+      <tbody><tr><td><strong>HEGN</strong></td><td><code>JET A1 MIL</code></td><td>2024-12-08</td><td>1003</td><td class='num price'>$1.0000/LT</td><td class='num muted'>1.00 USD / LT</td></tr><tr><td><strong>HEGN</strong></td><td><code>JETA1</code></td><td>2025-03-25</td><td>1002</td><td class='num price'>$2.7865/gal</td><td class='num muted'>278.65 USC / GAL(US)</td></tr><tr><td><strong>HEMA</strong></td><td><code>JETA1</code></td><td>2024-12-25</td><td>1002</td><td class='num price'>$3.2465/gal</td><td class='num muted'>324.65 USC / GAL(US)</td></tr><tr><td><strong>HESH</strong></td><td><code>JETA1</code></td><td>2025-03-25</td><td>1002</td><td class='num price'>$2.7865/gal</td><td class='num muted'>278.65 USC / GAL(US)</td></tr></tbody>
+    </table>
+
+    <h2>7. 22-Step Pricing Formula Order (CSV 07)</h2>
+    <div class="formula-strip">
+      <strong>1.</strong> Base = <code>ThirdPrice</code> (if &ne; 0) else <code>StanderPrice</code> &nbsp;&rarr;&nbsp;
+      <strong>2.</strong> &minus; <code>Discount</code> &nbsp;&rarr;&nbsp;
+      <strong>3.</strong> Enforce <code>MinimumPrice</code> floor &nbsp;&rarr;&nbsp;
+      <strong>4.</strong> + <code>Disbursement</code> &nbsp;&rarr;&nbsp;
+      <strong>5.</strong> &times; (1 + <code>SurCharge</code>) &nbsp;&rarr;&nbsp;
+      <strong>6.</strong> &times; (1 + <code>RightToUse</code>) &nbsp;&rarr;&nbsp;
+      <strong>7.</strong> &times; (1 + <code>AirportTax</code>) = <strong>FinalPrice</strong>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Generated from Contract #1 active CSV datasets (02, 04, 05, 06, 07, 08)</span>
+    <span>TAS Ground Handling &bull; Print-Ready A4 Sheet</span>
+  </div>
+</div>
+
+<script>
+const DATA = {"otrPackages": [{"code": "CMC_OTR_0_20_ALL_ALL", "mtowFrom": 0.0, "mtowTo": 20000.0, "rampPrice": 185.0}, {"code": "FP_OTR_21_50_CRMDA_TTFN", "mtowFrom": 20000.0, "mtowTo": 30000.0, "rampPrice": 1058.0}, {"code": "FP_OTR_21_50_CRMDA_TTFN", "mtowFrom": 30000.0, "mtowTo": 40000.0, "rampPrice": 1109.0}, {"code": "FP_OTR_21_50_CRMDA_TTFN", "mtowFrom": 40000.0, "mtowTo": 50000.0, "rampPrice": 1160.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 50000.0, "mtowTo": 60000.0, "rampPrice": 1677.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 60000.0, "mtowTo": 80000.0, "rampPrice": 1753.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 80000.0, "mtowTo": 100000.0, "rampPrice": 2136.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 100000.0, "mtowTo": 120000.0, "rampPrice": 2238.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 120000.0, "mtowTo": 140000.0, "rampPrice": 2340.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 140000.0, "mtowTo": 160000.0, "rampPrice": 3226.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 160000.0, "mtowTo": 180000.0, "rampPrice": 3372.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 180000.0, "mtowTo": 200000.0, "rampPrice": 4125.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 200000.0, "mtowTo": 220000.0, "rampPrice": 4322.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 220000.0, "mtowTo": 240000.0, "rampPrice": 4514.0}, {"code": "FP_OTR_51_999_CRMDAP_TTFN", "mtowFrom": 240000.0, "mtowTo": 999999.0, "rampPrice": 6165.0}], "includedCaps": {"CMC_OTR_0_20_ALL_ALL": {"CHKS": 2, "CRWBUS": 1, "MRS": 1}, "FP_OTR_21_50_CRMDA_TTFN": {"BAGCRT": 1, "CNVBLT": 1, "CHKS": 2, "DCDLY": 1, "INTCLEAN": 1, "LPLD": 1, "MRS": 1, "PALDOL10FT": 1, "PALDOL20FT": 1, "PAXSTP": 1, "SCDLY": 1, "TRCTR": 1, "TRSPTR": 1, "TLTSRV": 1, "LPUD": 1, "SSWORK": 1, "WTRSRV": 1}, "FP_OTR_51_999_CRMDAP_TTFN": {"BAGCRT": 1, "CNVBLT": 1, "CHKS": 2, "DCDLY": 1, "INTCLEAN": 1, "LPLD": 1, "MRS": 1, "PALDOL10FT": 1, "PALDOL20FT": 1, "PAXSTP": 1, "SCDLY": 1, "TRCTR": 1, "TRSPTR": 1, "TLTSRV": 1, "LPUD": 1, "SSWORK": 1, "WTRSRV": 1}, "FP_RMF_0_20_CRMD_TTFN": {"BAGCRT": 1, "CNVBLT": 1, "CHKS": 2, "DCDLY": 1, "INTCLEAN": 1, "LPLD": 1, "MRS": 1, "PALDOL10FT": 1, "PALDOL20FT": 1, "PAXSTP": 1, "SCDLY": 1, "TRCTR": 1, "TRSPTR": 1, "TLTSRV": 1, "LPUD": 1, "SSWORK": 1, "WTRSRV": 1}, "FP_RMF_21_40_CRMDP_TTFN": {"BAGCRT": 1, "CNVBLT": 1, "CHKS": 2, "DCDLY": 1, "INTCLEAN": 1, "LPLD": 1, "MRS": 1, "PALDOL10FT": 1, "PALDOL20FT": 1, "PAXSTP": 1, "SCDLY": 1, "TRCTR": 1, "TRSPTR": 1, "TLTSRV": 1, "LPUD": 1, "SSWORK": 1, "WTRSRV": 1}, "FP_RMF_41_999_CRMDAP_TTFN": {"BAGCRT": 1, "CNVBLT": 1, "CHKS": 2, "DCDLY": 1, "INTCLEAN": 1, "LPLD": 1, "MRS": 1, "PALDOL10FT": 1, "PALDOL20FT": 1, "PAXSTP": 1, "SCDLY": 1, "TRCTR": 1, "TRSPTR": 1, "TLTSRV": 1, "LPUD": 1, "SSWORK": 1, "WTRSRV": 1}}, "tiers": [{"svc": "LAND", "day": 1, "mtowFrom": 0.0, "mtowTo": 25000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 1.817, "minPrice": 33.063, "surcharge": 0.0}, {"svc": "LAND", "day": 1, "mtowFrom": 25000.0, "mtowTo": 100000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 2.783, "minPrice": 33.063, "surcharge": 0.0}, {"svc": "LAND", "day": 1, "mtowFrom": 100000.0, "mtowTo": 200000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 3.7605, "minPrice": 33.063, "surcharge": 0.0}, {"svc": "LAND", "day": 1, "mtowFrom": 200000.0, "mtowTo": 999999.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 4.163, "minPrice": 33.063, "surcharge": 0.0}, {"svc": "LAND", "day": 2, "mtowFrom": 0.0, "mtowTo": 25000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 2.27125, "minPrice": 39.675, "surcharge": 0.0}, {"svc": "LAND", "day": 2, "mtowFrom": 25000.0, "mtowTo": 100000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 3.47875, "minPrice": 39.675, "surcharge": 0.0}, {"svc": "LAND", "day": 2, "mtowFrom": 100000.0, "mtowTo": 200000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 4.70005, "minPrice": 39.675, "surcharge": 0.0}, {"svc": "LAND", "day": 2, "mtowFrom": 200000.0, "mtowTo": 999999.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 5.20375, "minPrice": 39.675, "surcharge": 0.0}, {"svc": "PARK", "day": 1, "mtowFrom": 0.0, "mtowTo": 25000.0, "hrFrom": 120.0, "hrTo": 299.0, "rate": 0.345, "minPrice": 19.838, "surcharge": 0.0}, {"svc": "PARK", "day": 1, "mtowFrom": 25000.0, "mtowTo": 100000.0, "hrFrom": 120.0, "hrTo": 299.0, "rate": 0.23, "minPrice": 19.838, "surcharge": 0.0}, {"svc": "PARK", "day": 1, "mtowFrom": 100000.0, "mtowTo": 200000.0, "hrFrom": 120.0, "hrTo": 299.0, "rate": 0.1955, "minPrice": 19.838, "surcharge": 0.0}, {"svc": "PARK", "day": 1, "mtowFrom": 200000.0, "mtowTo": 999999.0, "hrFrom": 120.0, "hrTo": 299.0, "rate": 0.1725, "minPrice": 19.838, "surcharge": 0.0}, {"svc": "PARK", "day": 2, "mtowFrom": 0.0, "mtowTo": 25000.0, "hrFrom": 120.0, "hrTo": 299.0, "rate": 0.43125, "minPrice": 19.838, "surcharge": 0.0}, {"svc": "PARK", "day": 2, "mtowFrom": 25000.0, "mtowTo": 100000.0, "hrFrom": 120.0, "hrTo": 299.0, "rate": 0.2875, "minPrice": 19.838, "surcharge": 0.0}, {"svc": "PARK", "day": 2, "mtowFrom": 100000.0, "mtowTo": 200000.0, "hrFrom": 120.0, "hrTo": 299.0, "rate": 0.24495, "minPrice": 19.838, "surcharge": 0.0}, {"svc": "PARK", "day": 2, "mtowFrom": 200000.0, "mtowTo": 999999.0, "hrFrom": 120.0, "hrTo": 299.0, "rate": 0.2162, "minPrice": 19.838, "surcharge": 0.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 20000.0, "mtowTo": 40000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 144.9, "minPrice": 0.0, "surcharge": 0.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 20000.0, "mtowTo": 40000.0, "hrFrom": 120.0, "hrTo": 359.0, "rate": 144.9, "minPrice": 0.0, "surcharge": 0.5}, {"svc": "JETUBE", "day": 0, "mtowFrom": 20000.0, "mtowTo": 40000.0, "hrFrom": 360.0, "hrTo": 9999.0, "rate": 144.9, "minPrice": 0.0, "surcharge": 1.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 40000.0, "mtowTo": 80000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 229.43, "minPrice": 0.0, "surcharge": 0.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 40000.0, "mtowTo": 80000.0, "hrFrom": 120.0, "hrTo": 359.0, "rate": 229.43, "minPrice": 0.0, "surcharge": 0.5}, {"svc": "JETUBE", "day": 0, "mtowFrom": 40000.0, "mtowTo": 80000.0, "hrFrom": 360.0, "hrTo": 9999.0, "rate": 229.43, "minPrice": 0.0, "surcharge": 1.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 80000.0, "mtowTo": 140000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 313.95, "minPrice": 0.0, "surcharge": 0.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 80000.0, "mtowTo": 140000.0, "hrFrom": 120.0, "hrTo": 359.0, "rate": 313.95, "minPrice": 0.0, "surcharge": 0.5}, {"svc": "JETUBE", "day": 0, "mtowFrom": 80000.0, "mtowTo": 140000.0, "hrFrom": 360.0, "hrTo": 9999.0, "rate": 313.95, "minPrice": 0.0, "surcharge": 1.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 140000.0, "mtowTo": 180000.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 404.51, "minPrice": 0.0, "surcharge": 0.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 140000.0, "mtowTo": 180000.0, "hrFrom": 120.0, "hrTo": 300.0, "rate": 404.51, "minPrice": 0.0, "surcharge": 0.5}, {"svc": "JETUBE", "day": 0, "mtowFrom": 140000.0, "mtowTo": 180000.0, "hrFrom": 360.0, "hrTo": 9999.0, "rate": 404.51, "minPrice": 0.0, "surcharge": 1.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 180000.0, "mtowTo": 240000.0, "hrFrom": 0.0, "hrTo": 60.0, "rate": 579.6, "minPrice": 0.0, "surcharge": 0.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 180000.0, "mtowTo": 240000.0, "hrFrom": 120.0, "hrTo": 359.0, "rate": 579.6, "minPrice": 0.0, "surcharge": 0.5}, {"svc": "JETUBE", "day": 0, "mtowFrom": 180000.0, "mtowTo": 240000.0, "hrFrom": 360.0, "hrTo": 9999.0, "rate": 579.6, "minPrice": 0.0, "surcharge": 1.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 240000.0, "mtowTo": 999999.0, "hrFrom": 0.0, "hrTo": 119.0, "rate": 796.95, "minPrice": 0.0, "surcharge": 0.0}, {"svc": "JETUBE", "day": 0, "mtowFrom": 240000.0, "mtowTo": 999999.0, "hrFrom": 120.0, "hrTo": 359.0, "rate": 796.95, "minPrice": 0.0, "surcharge": 0.5}, {"svc": "JETUBE", "day": 0, "mtowFrom": 240000.0, "mtowTo": 999999.0, "hrFrom": 360.0, "hrTo": 9999.0, "rate": 796.95, "minPrice": 0.0, "surcharge": 1.0}], "fuelUsdPerGal": 2.7865};
+
+function round2(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+function fmt(n) {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function lookupBSC(mtowTons) {
+  const kg = mtowTons * 1000;
+  for (const p of DATA.otrPackages) {
+    if ((p.mtowFrom < kg && kg <= p.mtowTo) || (p.mtowFrom === 0 && kg <= p.mtowTo)) {
+      return p;
+    }
+  }
+  return DATA.otrPackages[DATA.otrPackages.length - 1];
+}
+
+function calcAC(svc, dayType, mtowTons) {
+  const kg = mtowTons * 1000;
+  const rows = DATA.tiers
+    .filter(t => t.svc === svc && t.day === dayType)
+    .sort((a, b) => a.mtowFrom - b.mtowFrom);
+  let total = 0, minP = 0;
+  const parts = [];
+  for (const r of rows) {
+    minP = Math.max(minP, r.minPrice);
+    if (kg > r.mtowFrom) {
+      const tons = (Math.min(kg, r.mtowTo) - r.mtowFrom) / 1000;
+      total += tons * r.rate;
+      parts.push(`${tons}t×$${r.rate}`);
+    }
+  }
+  const unit = round2(Math.max(total, minP));
+  const note = total < minP ? `MinPrice floor ($${minP.toFixed(2)})` : `AC: ${parts.join(' + ')}`;
+  return { unit, note };
+}
+
+function calcJetube(mtowTons, mins) {
+  const kg = mtowTons * 1000;
+  const row = DATA.tiers.find(t =>
+    t.svc === 'JETUBE' &&
+    t.mtowFrom <= kg && kg <= t.mtowTo &&
+    t.hrFrom <= mins && mins <= t.hrTo
+  );
+  if (!row) return { unit: 0, note: 'No matching bracket' };
+  const unit = round2(row.rate * (1 + row.surcharge));
+  const scTxt = row.surcharge > 0 ? ` +${Math.round(row.surcharge*100)}% SurCharge` : '';
+  return { unit, note: `SL: ${row.mtowFrom/1000}-${row.mtowTo/1000}t, ${row.hrFrom}-${row.hrTo}m${scTxt}` };
+}
+
+function recalculate() {
+  const mtow = Math.max(1, parseFloat(document.getElementById('mtow').value) || 83);
+  const dayType = parseInt(document.getElementById('dayType').value, 10);
+  const pax = Math.max(0, parseInt(document.getElementById('pax').value, 10) || 0);
+  const parkHrs = Math.max(0, parseFloat(document.getElementById('parkHrs').value) || 0);
+  const jetubeMins = parseInt(document.getElementById('jetube').value, 10);
+  const toiletQty = Math.max(0, parseInt(document.getElementById('toiletQty').value, 10) || 0);
+  const fuelGal = Math.max(0, parseFloat(document.getElementById('fuelGal').value) || 0);
+  const fx = Math.max(1, parseFloat(document.getElementById('fxRate').value) || 50);
+
+  const lines = [];
+
+  // 1. BSC Package (CSV 04)
+  const bsc = lookupBSC(mtow);
+  lines.push({
+    svc: 'BSC (Basic Ground Handling)', csv: '04', qty: 1,
+    unit: bsc.rampPrice, total: bsc.rampPrice,
+    why: `${bsc.code} RampPrice (${mtow}t)`
+  });
+
+  // 2. LAND (CSV 02+06+07)
+  const land = calcAC('LAND', dayType, mtow);
+  lines.push({
+    svc: `LAND (Landing ${dayType === 1 ? 'Day' : 'Night'})`, csv: '02+06+07', qty: 1,
+    unit: land.unit, total: land.unit, why: land.note
+  });
+
+  // 3. PARK (CSV 02+06+07)
+  if (parkHrs > 0) {
+    const park = calcAC('PARK', dayType, mtow);
+    lines.push({
+      svc: `PARK (Parking ${dayType === 1 ? 'Day' : 'Night'})`, csv: '02+06+07', qty: parkHrs,
+      unit: park.unit, total: round2(park.unit * parkHrs), why: park.note
+    });
+  }
+
+  // 4. JETUBE (CSV 02+06+07)
+  if (jetubeMins > 0) {
+    const jt = calcJetube(mtow, jetubeMins);
+    lines.push({
+      svc: 'JETUBE (Jet Tube - HEGN)', csv: '02+06+07', qty: 1,
+      unit: jt.unit, total: jt.unit, why: jt.note
+    });
+  }
+
+  // 5. Optional Flat / Override / Tax Services
+  if (document.getElementById('optFlwme').checked) {
+    lines.push({ svc: 'FLWME (Follow Me)', csv: '02+07', qty: 1, unit: 21.00, total: 21.00, why: 'Flat StanderPrice' });
+  }
+  if (document.getElementById('optSupvsn').checked) {
+    lines.push({ svc: 'SUPVSN (TAS Supervision)', csv: '02+07', qty: 1, unit: 80.00, total: 80.00, why: 'ThirdPrice override ($150 -> $80)' });
+  }
+  if (document.getElementById('optPush').checked) {
+    lines.push({ svc: 'PUSH (Push Back NB)', csv: '02+07', qty: 1, unit: 143.75, total: 143.75, why: '$115 + 25% AirportTax ($28.75)' });
+  }
+  if (document.getElementById('optGpu').checked) {
+    lines.push({ svc: 'GPU (Ground Power 90 KVA)', csv: '02+07', qty: 1, unit: 130.00, total: 130.00, why: 'Flat StanderPrice (1 hr)' });
+  }
+  if (document.getElementById('optAsu').checked) {
+    lines.push({ svc: 'ASU (Air Starter NB)', csv: '02+07', qty: 1, unit: 95.00, total: 95.00, why: 'Flat StanderPrice' });
+  }
+  if (document.getElementById('optPaxbus').checked) {
+    lines.push({ svc: 'PAXBUS (Passenger Bus)', csv: '02+07', qty: 1, unit: 45.00, total: 45.00, why: 'Flat StanderPrice' });
+  }
+  if (document.getElementById('optCrwbus').checked) {
+    lines.push({ svc: 'CRWBUS (Crew Microbus)', csv: '02+07', qty: 1, unit: 30.00, total: 30.00, why: 'Flat StanderPrice' });
+  }
+
+  // 6. Toilet Service (CSV 02+05+07 — included cap check)
+  if (toiletQty > 0) {
+    const freeCap = (DATA.includedCaps[bsc.code] && DATA.includedCaps[bsc.code]['TLTSRV']) || 0;
+    const billable = Math.max(0, toiletQty - freeCap);
+    lines.push({
+      svc: 'TLTSRV (Toilet Service)', csv: freeCap > 0 ? '02+05+07' : '02+07',
+      qty: billable, unit: 145.00, total: round2(145.00 * billable),
+      why: freeCap > 0 ? `BSC includes ${freeCap} free -> billing ${billable}/${toiletQty}` : 'Flat StanderPrice'
+    });
+  }
+
+  // 7. Passenger Fees (CSV 02+07)
+  if (pax > 0) {
+    lines.push({ svc: 'IntlDepPax (Intl Departure Pax)', csv: '02+07', qty: pax, unit: 29.71, total: round2(29.71 * pax), why: 'Per departing PAX' });
+    lines.push({ svc: 'DFSSP (Security System Fee)', csv: '02+07', qty: pax, unit: 2.00, total: round2(2.00 * pax), why: 'Per departing PAX (HEGN)' });
+    const pffUsd = round2((15.30 / fx) * 100) / 100; // keep 4-dec precision for total
+    const pffExact = 15.30 / fx;
+    lines.push({ svc: 'PFF (Police Fund Fee - EGP)', csv: '02+07', qty: pax, unit: round2(pffExact), total: round2(pffExact * pax), why: `15.30 EGP / ${fx}` });
+  }
+
+  // 8. Conditional Fuel (CSV 08)
+  if (fuelGal > 0) {
+    const fr = DATA.fuelUsdPerGal;
+    lines.push({
+      svc: 'JETA1 (Aviation Fuel)', csv: '08', qty: fuelGal,
+      unit: fr, total: round2(fr * fuelGal), why: `$${fr.toFixed(4)}/gal at HEGN`
+    });
+  }
+
+  const subtotal = round2(lines.reduce((s, x) => s + x.total, 0));
+  const headerDisbRate = 0.0;
+  const headerDisbAmt = round2(subtotal * (headerDisbRate / 100));
+  const grand = round2(subtotal + headerDisbAmt);
+
+  document.getElementById('calcBody').innerHTML = lines.map(l => `
+    <tr>
+      <td><strong>${l.svc}</strong></td>
+      <td><code>${l.csv}</code></td>
+      <td class="num">${l.qty}</td>
+      <td class="num">${fmt(l.unit)}</td>
+      <td class="num price">${fmt(l.total)}</td>
+      <td class="muted small">${l.why}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('servicesSubtotal').textContent = fmt(subtotal);
+  document.getElementById('headerDisb').textContent = fmt(headerDisbAmt);
+  document.getElementById('grandTotal').textContent = fmt(grand);
+  document.getElementById('headerTotalDue').textContent = fmt(grand);
+  const summaryText = `HEGN (OTR) • ${mtow}t • ${dayType === 1 ? 'Day' : 'Night'} • ${pax} PAX • ${parkHrs}h Park • ${jetubeMins ? jetubeMins + 'm JetTube' : 'No JetTube'} • ${toiletQty} Toilet • ${fuelGal.toLocaleString()} gal Fuel`;
+  document.getElementById('totalSubtitle').textContent = summaryText;
+  document.getElementById('printSummary').innerHTML = `<strong>Flight Parameters:</strong> ${summaryText}`;
+}
+
+document.querySelectorAll('.calc-box input, .calc-box select').forEach(el => {
+  el.addEventListener('input', recalculate);
+  el.addEventListener('change', recalculate);
+});
+recalculate();
+</script>
+</body>
+</html>
